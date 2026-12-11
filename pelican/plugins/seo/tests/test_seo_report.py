@@ -1,9 +1,12 @@
 """Unit tests for SEO Report."""
 
+from pathlib import Path
 from unittest.mock import mock_open, patch
 
+from bs4 import BeautifulSoup
 import pytest
 
+from seo import seo_report as report_module
 from seo.seo_report.seo_analyzer import (
     ContentTitleAnalyzer,
     InternalLinkAnalyzer,
@@ -84,6 +87,16 @@ class TestSEOReport:
         """
 
         assert "<h1>SEO report - Fake site</h1>" in seo_report
+
+    def test_report_uses_a_file_uri_for_its_stylesheet(self, seo_report):
+        """A locally opened report links to the installed stylesheet."""
+
+        html = BeautifulSoup(seo_report, "html.parser")
+        stylesheet = Path(report_module.__file__).resolve().parent / "static"
+        assert (
+            html.find("link", rel="stylesheet")["href"]
+            == (stylesheet / "seo_report.css").as_uri()
+        )
 
     def test_report_contains_correct_analysis(self, seo_report):
         """

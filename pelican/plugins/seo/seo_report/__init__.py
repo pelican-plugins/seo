@@ -2,7 +2,7 @@
 
 import datetime
 import logging
-import os
+from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -252,12 +252,12 @@ class SEOReport:
         )
 
         # Get Jinja HTML template
-        plugin_path = os.path.dirname(os.path.realpath(__file__))
-        file_loader = FileSystemLoader(plugin_path + "/template")
+        plugin_path = Path(__file__).resolve().parent
+        file_loader = FileSystemLoader(plugin_path / "template")
         env = Environment(loader=file_loader)
 
         template = env.get_template("seo_report.html")
-        css_file = plugin_path + "/static/seo_report.css"
+        css_file = (plugin_path / "static" / "seo_report.css").as_uri()
         output = template.render(
             site_name=site_name, seo_reports=seo_reports, css_file=css_file
         )
