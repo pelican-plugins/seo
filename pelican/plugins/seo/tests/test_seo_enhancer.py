@@ -86,6 +86,34 @@ class TestSEOEnhancer:
         else:
             assert "open_graph" not in fake_html_enhancements
 
+    @pytest.mark.parametrize("open_graph", (True, False))
+    def test_html_enhancer_allows_missing_author_and_category(
+        self, pelican_article, fake_seo_enhancer, open_graph
+    ):
+        """Absent author or category must not prevent other tags being generated."""
+
+        pelican_article.author = None
+        pelican_article.category = None
+        pelican_article.metadata.pop("tw_account")
+
+        enhancements = fake_seo_enhancer.launch_html_enhancer(
+            file=pelican_article,
+            output_path="fake_output",
+            path="fake_output/fake_file.html",
+            open_graph=open_graph,
+            twitter_cards=open_graph,
+        )
+
+        article_schema = enhancements["article_schema"]
+        assert article_schema["headline"] == "Fake Title"
+        assert "author" not in article_schema
+        assert "about" not in article_schema
+
+        if open_graph:
+            assert "author" not in enhancements["open_graph_article"]
+            assert "section" not in enhancements["open_graph_article"]
+            assert enhancements["twitter_cards"] == {"card": "summary"}
+
     def test_add_html_enhancements_to_file(self, fake_article, fake_seo_enhancer):
         """
         Test if add_html_to_file add SEO enhancements

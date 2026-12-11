@@ -14,9 +14,9 @@ class ArticleSchemaCreator:
     """
 
     def __init__(self, author, title, category, date, logo, image, sitename):
-        self._author = author.name
+        self._author = getattr(author, "name", None)
         self._title = title
-        self._category = category.name
+        self._category = getattr(category, "name", None)
         self._publication_date = date
         self._logo = logo
         self._image = image
