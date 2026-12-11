@@ -34,6 +34,7 @@ class HTMLEnhancer:
 
         _settings = file.settings
         _author = getattr(file, "author", None)
+        _author_name = getattr(_author, "name", None)
         _date = getattr(file, "date", None)
         _title = getattr(file, "title", None)
         _category = getattr(file, "category", None)
@@ -93,11 +94,13 @@ class HTMLEnhancer:
                 _author_profiles = _settings.get(
                     "SEO_ENHANCER_AUTHOR_FACEBOOK_PROFILES", {}
                 )
-                _author_profile = _author_profiles.get(_author.name, None)
+                _author_profile = (
+                    _author_profiles.get(_author_name) if _author_name else None
+                )
                 self.open_graph_article = OpenGraphArticle(
                     date=_date,
                     modified=_modified,
-                    category=_category.name,
+                    category=getattr(_category, "name", None),
                     tags=getattr(file, "tags", []),
                     author=_metadata.get("fb_profile") or _author_profile,
                 )
@@ -106,7 +109,9 @@ class HTMLEnhancer:
                 _author_profiles = _settings.get(
                     "SEO_ENHANCER_AUTHOR_TWITTER_PROFILES", {}
                 )
-                _author_profile = _author_profiles.get(_author.name, None)
+                _author_profile = (
+                    _author_profiles.get(_author_name) if _author_name else None
+                )
                 self.twitter_cards = TwitterCards(
                     tw_account=_metadata.get("tw_account") or _author_profile,
                 )
